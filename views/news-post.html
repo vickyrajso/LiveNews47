@@ -1,0 +1,148 @@
+const express = require('express');
+const path = require('path');
+
+const app = express();
+const PORT = 3000;
+
+// Fake news data
+const news = [
+    { id: 1, title: 'Breaking: Major Development in National Politics', content: 'This is a breaking news story about major political developments.', excerpt: 'Major political developments unfolding across the nation.', views: 1250, published_at: new Date() },
+    { id: 2, title: 'India Wins Cricket World Cup', content: 'Indian cricket team has won the World Cup!', excerpt: 'Historic victory for India.', views: 890, published_at: new Date() },
+    { id: 3, title: 'New Technology Revolutionizing Smartphones', content: 'Groundbreaking new technology announced.', excerpt: 'Revolutionary smartphone technology.', views: 567, published_at: new Date() },
+    { id: 4, title: 'Bihar Government Announces New Policies', content: 'New policies aimed at boosting economic growth.', excerpt: 'Comprehensive new policies.', views: 432, published_at: new Date() },
+    { id: 5, title: 'Global Climate Summit Concludes', content: 'Historic agreements reached.', excerpt: 'Climate agreements reached.', views: 678, published_at: new Date() },
+    { id: 6, title: 'Indian Economy Shows Strong Growth', content: 'Economy shows strong growth numbers.', excerpt: 'Strong growth indicators.', views: 345, published_at: new Date() }
+];
+
+app.use(express.static('public'));
+app.use(express.json());
+
+// API Routes
+app.get('/api/news', (req, res) => res.json({ news }));
+app.get('/api/trending-news', (req, res) => res.json([...news].sort((a,b)=>b.views-a.views).slice(0,5)));
+app.get('/api/breaking-news', (req, res) => res.json(news.slice(0,3)));
+
+// Serve HTML
+app.get('/', (req, res) => res.sendFile(path.join(__dirname, 'views', 'index.html')));
+app.get('/news/:id', (req, res) => res.sendFile(path.join(__dirname, 'views', 'news-post.html')));
+
+// Admin Page
+app.get('/admin', (req, res) => {
+    res.send(`
+        <!DOCTYPE html>
+        <html>
+        <head>
+            <title>Admin Panel</title>
+            <style>
+                body { font-family: Arial; background: #f5f5f5; margin: 0; padding: 20px; }
+                .login-box, .dashboard { max-width: 500px; margin: 100px auto; background: white; padding: 30px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+                h2 { color: #e74c3c; text-align: center; }
+                input { width: 100%; padding: 10px; margin: 10px 0; border: 1px solid #ddd; border-radius: 5px; }
+                button { width: 100%; padding: 12px; background: #e74c3c; color: white; border: none; border-radius: 5px; cursor: pointer; }
+                .nav { background: #2c3e50; padding: 10px; margin-bottom: 20px; border-radius: 5px; }
+                .nav a { color: white; margin-right: 20px; text-decoration: none; }
+                .stats { display: grid; grid-template-columns: repeat(4,1fr); gap: 15px; margin-bottom: 20px; }
+                .stat-card { background: white; padding: 15px; text-align: center; border-radius: 5px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+                .stat-number { font-size: 28px; font-weight: bold; color: #e74c3c; }
+                table { width: 100%; background: white; border-collapse: collapse; border-radius: 5px; overflow: hidden; }
+                th, td { padding: 10px; text-align: left; border-bottom: 1px solid #eee; }
+                th { background: #2c3e50; color: white; }
+                .btn { padding: 5px 10px; margin: 0 3px; border: none; border-radius: 3px; cursor: pointer; }
+                .btn-edit { background: #3498db; color: white; }
+                .btn-delete { background: #e74c3c; color: white; }
+            </style>
+        </head>
+        <body>
+            <div id="loginDiv" class="login-box">
+                <h2>Admin Login</h2>
+                <form onsubmit="login(event)">
+                    <input type="text" id="username" placeholder="Username" required>
+                    <input type="password" id="password" placeholder="Password" required>
+                    <button type="submit">Login</button>
+                </form>
+                <p id="error" style="color:red; text-align:center;"></p>
+            </div>
+            <div id="dashboardDiv" style="display:none;">
+                <div class="dashboard">
+                    <div class="nav"><a href="#" onclick="showPage('dashboard')">Dashboard</a> | <a href="#" onclick="showPage('news')">All News</a> | <a href="#" onclick="showPage('add')">Add News</a> | <a href="#" onclick="logout()">Logout</a></div>
+                    <div id="content"></div>
+                </div>
+            </div>
+            <script>
+                function login(e) {
+                    e.preventDefault();
+                    const u = document.getElementById('username').value;
+                    const p = document.getElementById('password').value;
+                    if(u === 'admin' && p === 'admin123') {
+                        localStorage.setItem('admin', 'true');
+                        document.getElementById('loginDiv').style.display = 'none';
+                        document.getElementById('dashboardDiv').style.display = 'block';
+                        showPage('dashboard');
+                    } else {
+                        document.getElementById('error').innerText = 'Invalid credentials';
+                    }
+                }
+                function logout() { localStorage.removeItem('admin'); location.reload(); }
+                if(localStorage.getItem('admin') === 'true') {
+                    document.getElementById('loginDiv').style.display = 'none';
+                    document.getElementById('dashboardDiv').style.display = 'block';
+                    showPage('dashboard');
+                }
+                async function showPage(page) {
+                    const content = document.getElementById('content');
+                    if(page === 'dashboard') {
+                        const res = await fetch('/api/news');
+                        const data = await res.json();
+                        content.innerHTML = \`
+                            <div class="stats">
+                                <div class="stat-card"><div class="stat-number">\${data.news.length}</div><div>Total News</div></div>
+                                <div class="stat-card"><div class="stat-number">4,262</div><div>Total Views</div></div>
+                                <div class="stat-card"><div class="stat-number">5</div><div>Categories</div></div>
+                                <div class="stat-card"><div class="stat-number">12</div><div>Comments</div></div>
+                            </div>
+                            <h3>Recent News</h3>
+                            <table><thead><tr><th>ID</th><th>Title</th><th>Views</th></tr></thead><tbody>
+                                \${data.news.slice(0,5).map(n=>'<tr><td>'+n.id+'</td><td>'+n.title.substring(0,50)+'...</td><td>'+n.views+'</td></tr>').join('')}
+                            </tbody></table>
+                        \`;
+                    } else if(page === 'news') {
+                        const res = await fetch('/api/news');
+                        const data = await res.json();
+                        content.innerHTML = \`
+                            <h3>All News</h3>
+                            <table><thead><tr><th>ID</th><th>Title</th><th>Views</th><th>Actions</th></tr></thead><tbody>
+                                \${data.news.map(n=>'<tr><td>'+n.id+'</td><td>'+n.title.substring(0,50)+'...</td><td>'+n.views+'</td><td><button class="btn btn-edit" onclick="edit('+n.id+')">Edit</button><button class="btn btn-delete" onclick="del('+n.id+')">Delete</button></td></tr>').join('')}
+                            </tbody></table>
+                        \`;
+                    } else if(page === 'add') {
+                        content.innerHTML = \`
+                            <h3>Add News</h3>
+                            <form onsubmit="addNews(event)">
+                                <input type="text" id="title" placeholder="Title" style="width:100%; margin:5px 0; padding:8px;" required>
+                                <textarea id="content" placeholder="Content" style="width:100%; margin:5px 0; padding:8px; height:150px;" required></textarea>
+                                <button type="submit">Publish</button>
+                            </form>
+                        \`;
+                    }
+                }
+                function addNews(e) {
+                    e.preventDefault();
+                    alert('News added! (Demo - refresh to see)');
+                    e.target.reset();
+                }
+                function edit(id) { alert('Edit feature coming soon'); }
+                function del(id) { if(confirm('Delete?')) alert('Deleted (Demo)'); }
+            </script>
+        </body>
+        </html>
+    `);
+});
+
+app.listen(PORT, () => {
+    console.log('========================================');
+    console.log('LiveNews47 Server Started!');
+    console.log('Website: http://localhost:3000');
+    console.log('Admin: http://localhost:3000/admin');
+    console.log('Login: admin / admin123');
+    console.log('========================================');
+});

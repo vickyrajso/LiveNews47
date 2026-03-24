@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LiveNews47 - Latest Breaking News</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f5f5f5; }
+        
+        /* Header */
+        .top-bar { background: #2c3e50; color: white; padding: 8px 0; font-size: 14px; }
+        .top-bar .container { max-width: 1200px; margin: 0 auto; display: flex; justify-content: space-between; padding: 0 20px; }
+        .main-header { background: white; padding: 20px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        .main-header .container { max-width: 1200px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; }
+        .logo h1 { font-size: 32px; color: #e74c3c; }
+        .logo span { color: #2c3e50; }
+        .search-bar input { padding: 10px; width: 250px; border: 1px solid #ddd; border-radius: 5px; }
+        .search-bar button { padding: 10px 20px; background: #e74c3c; color: white; border: none; border-radius: 5px; cursor: pointer; }
+        
+        /* Navigation */
+        nav { background: #e74c3c; }
+        nav .container { max-width: 1200px; margin: 0 auto; }
+        nav ul { display: flex; list-style: none; flex-wrap: wrap; }
+        nav ul li a { display: block; padding: 15px 20px; color: white; text-decoration: none; font-weight: 500; }
+        nav ul li a:hover { background: rgba(255,255,255,0.1); }
+        
+        /* Container */
+        .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+        
+        /* Breaking News */
+        .breaking-news { background: #fff3cd; border-left: 4px solid #e74c3c; padding: 10px 15px; margin: 20px 0; display: flex; align-items: center; gap: 15px; overflow: hidden; }
+        .breaking-label { background: #e74c3c; color: white; padding: 5px 15px; border-radius: 5px; font-weight: bold; white-space: nowrap; }
+        .breaking-ticker { flex: 1; overflow: hidden; white-space: nowrap; }
+        .breaking-ticker a { color: #333; text-decoration: none; margin-right: 30px; }
+        
+        /* Main Layout */
+        .main-content { display: grid; grid-template-columns: 1fr 350px; gap: 30px; margin: 30px 0; }
+        
+        /* News Grid */
+        .section-title { font-size: 28px; margin-bottom: 20px; border-bottom: 3px solid #e74c3c; display: inline-block; padding-bottom: 5px; }
+        .news-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 25px; }
+        .news-card { background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 10px rgba(0,0,0,0.1); transition: transform 0.3s; }
+        .news-card:hover { transform: translateY(-5px); }
+        .news-card img { width: 100%; height: 200px; object-fit: cover; background: #ddd; }
+        .news-card-content { padding: 15px; }
+        .news-card h3 { font-size: 18px; margin-bottom: 10px; }
+        .news-card h3 a { text-decoration: none; color: #333; }
+        .meta { color: #666; font-size: 12px; margin-bottom: 10px; }
+        .read-more { display: inline-block; background: #e74c3c; color: white; padding: 8px 15px; text-decoration: none; border-radius: 5px; font-size: 14px; margin-top: 10px; }
+        
+        /* Sidebar */
+        .sidebar-widget { background: white; padding: 20px; margin-bottom: 30px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        .sidebar-widget h3 { margin-bottom: 15px; border-bottom: 2px solid #e74c3c; padding-bottom: 10px; }
+        .trending-list { list-style: none; }
+        .trending-list li { margin-bottom: 15px; padding-bottom: 10px; border-bottom: 1px solid #eee; }
+        .trending-list li a { text-decoration: none; color: #333; font-weight: 500; }
+        .views { font-size: 12px; color: #666; display: block; margin-top: 5px; }
+        
+        /* Newsletter */
+        .newsletter-widget input { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; margin-bottom: 10px; }
+        .newsletter-widget button { width: 100%; padding: 10px; background: #e74c3c; color: white; border: none; border-radius: 5px; cursor: pointer; }
+        
+        /* Footer */
+        .footer { background: #2c3e50; color: white; margin-top: 50px; padding: 40px 0 20px; }
+        .footer-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 30px; max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+        .footer-col h4 { margin-bottom: 15px; }
+        .footer-col ul { list-style: none; }
+        .footer-col ul li { margin-bottom: 8px; }
+        .footer-col ul li a { color: #ccc; text-decoration: none; }
+        .social-links { display: flex; gap: 15px; margin-top: 15px; }
+        .social-links a { color: white; font-size: 20px; text-decoration: none; }
+        .footer-bottom { text-align: center; padding-top: 20px; margin-top: 30px; border-top: 1px solid rgba(255,255,255,0.1); }
+        
+        @media (max-width: 768px) {
+            .main-content { grid-template-columns: 1fr; }
+            .search-bar { margin-top: 15px; }
+            nav ul { flex-direction: column; }
+            .top-bar .container { flex-direction: column; text-align: center; gap: 10px; }
+        }
+        
+        .load-more { text-align: center; margin: 30px 0; }
+        .load-more button { padding: 12px 30px; background: #e74c3c; color: white; border: none; border-radius: 5px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <div class="top-bar">
+        <div class="container">
+            <div id="datetime"></div>
+            <div>📧 info@livenews47.com</div>
+        </div>
+    </div>
+
+    <div class="main-header">
+        <div class="container">
+            <div class="logo">
+                <h1>LiveNews<span>47</span></h1>
+            </div>
+            <div class="search-bar">
+                <input type="text" id="searchInput" placeholder="Search news...">
+                <button onclick="searchNews()">Search</button>
+            </div>
+        </div>
+    </div>
+
+    <nav>
+        <div class="container">
+            <ul>
+                <li><a href="#">Home</a></li>
+                <li><a href="#">India</a></li>
+                <li><a href="#">Bihar</a></li>
+                <li><a href="#">World</a></li>
+                <li><a href="#">Sports</a></li>
+                <li><a href="#">Technology</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="breaking-news">
+            <div class="breaking-label">⚡ BREAKING</div>
+            <div class="breaking-ticker" id="breakingTicker"></div>
+        </div>
+
+        <div class="main-content">
+            <section class="latest-news">
+                <h2 class="section-title">Latest News</h2>
+                <div class="news-grid" id="newsGrid"></div>
+            </section>
+
+            <aside class="sidebar">
+                <div class="sidebar-widget">
+                    <h3>🔥 Trending News</h3>
+                    <ul class="trending-list" id="trendingList"></ul>
+                </div>
+
+                <div class="sidebar-widget newsletter-widget">
+                    <h3>📧 Newsletter</h3>
+                    <p>Subscribe for daily updates</p>
+                    <input type="email" id="newsletterEmail" placeholder="Your email">
+                    <button onclick="subscribeNewsletter()">Subscribe</button>
+                </div>
+            </aside>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="footer-grid">
+            <div class="footer-col">
+                <h4>About LiveNews47</h4>
+                <p>Your trusted source for latest news from India and around the world.</p>
+                <div class="social-links">
+                    <a href="#">📘</a>
+                    <a href="#">🐦</a>
+                    <a href="#">📱</a>
+                    <a href="#">📺</a>
+                </div>
+            </div>
+            <div class="footer-col">
+                <h4>Quick Links</h4>
+                <ul>
+                    <li><a href="#">About Us</a></li>
+                    <li><a href="#">Contact Us</a></li>
+                    <li><a href="#">Privacy Policy</a></li>
+                    <li><a href="#">Terms & Conditions</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Categories</h4>
+                <ul>
+                    <li><a href="#">India</a></li>
+                    <li><a href="#">Bihar</a></li>
+                    <li><a href="#">World</a></li>
+                    <li><a href="#">Sports</a></li>
+                    <li><a href="#">Technology</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Contact</h4>
+                <ul>
+                    <li>📧 info@livenews47.com</li>
+                    <li>📞 +91 1234567890</li>
+                    <li>📍 New Delhi, India</li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2024 LiveNews47. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        // News Data
+        const newsData = [
+            { id: 1, title: 'Breaking: Major Development in National Politics', excerpt: 'Major political developments unfolding across the nation.', content: 'Full content here...', views: 1250, date: '2024-03-24', category: 'India', isBreaking: true },
+            { id: 2, title: 'India Wins Cricket World Cup', excerpt: 'Historic victory for India in cricket world cup.', content: 'Full content here...', views: 890, date: '2024-03-24', category: 'Sports', isBreaking: true },
+            { id: 3, title: 'New Technology Revolutionizing Smartphones', excerpt: 'Revolutionary smartphone technology announced.', content: 'Full content here...', views: 567, date: '2024-03-23', category: 'Technology', isBreaking: false },
+            { id: 4, title: 'Bihar Government Announces New Policies', excerpt: 'Comprehensive new policies unveiled for development.', content: 'Full content here...', views: 432, date: '2024-03-23', category: 'Bihar', isBreaking: false },
+            { id: 5, title: 'Global Climate Summit Concludes', excerpt: 'Historic climate agreements reached.', content: 'Full content here...', views: 678, date: '2024-03-22', category: 'World', isBreaking: false },
+            { id: 6, title: 'Indian Economy Shows Strong Growth', excerpt: 'Strong growth indicators in economy.', content: 'Full content here...', views: 345, date: '2024-03-22', category: 'India', isBreaking: false },
+            { id: 7, title: 'New Film Breaks Box Office Records', excerpt: 'Blockbuster film creates history.', content: 'Full content here...', views: 567, date: '2024-03-21', category: 'Entertainment', isBreaking: false },
+            { id: 8, title: 'Tech Giant Launches New Product', excerpt: 'Revolutionary product launch today.', content: 'Full content here...', views: 456, date: '2024-03-21', category: 'Technology', isBreaking: false }
+        ];
+
+        function updateDateTime() {
+            const now = new Date();
+            document.getElementById('datetime').innerHTML = now.toLocaleString();
+        }
+        setInterval(updateDateTime, 1000);
+        updateDateTime();
+
+        function displayNews(news) {
+            const grid = document.getElementById('newsGrid');
+            grid.innerHTML = news.map(item => `
+                <div class="news-card">
+                    <img src="https://picsum.photos/300/200?random=${item.id}" alt="${item.title}">
+                    <div class="news-card-content">
+                        <div class="meta">📅 ${item.date} | 👁️ ${item.views} views | 📁 ${item.category}</div>
+                        <h3><a href="#" onclick="viewNews(${item.id})">${item.title}</a></h3>
+                        <p>${item.excerpt}...</p>
+                        <a href="#" class="read-more" onclick="viewNews(${item.id})">Read More →</a>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function loadTrending() {
+            const trending = [...newsData].sort((a, b) => b.views - a.views).slice(0, 5);
+            const trendingList = document.getElementById('trendingList');
+            trendingList.innerHTML = trending.map(item => `
+                <li>
+                    <a href="#" onclick="viewNews(${item.id})">${item.title}</a>
+                    <span class="views">👁️ ${item.views} views</span>
+                </li>
+            `).join('');
+        }
+
+        function loadBreaking() {
+            const breaking = newsData.filter(n => n.isBreaking);
+            const ticker = document.getElementById('breakingTicker');
+            ticker.innerHTML = breaking.map(item => `<a href="#" onclick="viewNews(${item.id})">🔴 ${item.title}</a>`).join(' | ');
+        }
+
+        function searchNews() {
+            const query = document.getElementById('searchInput').value.toLowerCase();
+            if (query) {
+                const filtered = newsData.filter(n => n.title.toLowerCase().includes(query) || n.excerpt.toLowerCase().includes(query));
+                displayNews(filtered);
+            } else {
+                displayNews(newsData);
+            }
+        }
+
+        function viewNews(id) {
+            const news = newsData.find(n => n.id === id);
+            if (news) {
+                alert(`📰 ${news.title}\n\n${news.excerpt}\n\nFull article will be available soon.\n\nViews: ${news.views}`);
+            }
+        }
+
+        function subscribeNewsletter() {
+            const email = document.getElementById('newsletterEmail').value;
+            if (email) {
+                alert(`✅ Thank you for subscribing! Updates will be sent to ${email}`);
+                document.getElementById('newsletterEmail').value = '';
+            } else {
+                alert('❌ Please enter a valid email address');
+            }
+        }
+
+        // Load all data
+        displayNews(newsData);
+        loadTrending();
+        loadBreaking();
+    </script>
+</body>
+</html>
